@@ -10,6 +10,7 @@
 #define BaseApp_StateMachine_h
 
 #include "ofMain.h"
+#include <chrono>
 
 #define SET_NAME_FOR_STATE( STATE ) setNameForState(STATE, #STATE)
 
@@ -96,7 +97,7 @@ protected:
 
 	void clearErrorStatus();
 	bool isSetup = false;
-	float lastStateChangeTime = 0;
+	std::chrono::steady_clock::time_point lastStateChangeTime;
 };
 
 
