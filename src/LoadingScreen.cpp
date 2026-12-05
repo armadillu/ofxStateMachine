@@ -7,16 +7,17 @@
 //
 
 #include "LoadingScreen.h"
+#include <algorithm>
 
 using namespace std;
 
 LoadingScreen::LoadingScreen(){
 }
 
-int LoadingScreen::calcFontSize(ofRectangle & r){
+int LoadingScreen::calcFontSize(const ofRectangle & r){
 	float avgSize = (r.width + r.height) * 0.5f;
 	float barH = avgSize / 40;
-	return barH * 0.6;
+	return std::max(1, static_cast<int>(barH * 0.6f));
 }
 
 void LoadingScreen::setup(string fontName, string logoSvgPath, ofColor bgColor_, ofColor statusC){
@@ -61,8 +62,12 @@ void LoadingScreen::updateScreenName(string s){
 }
 
 void LoadingScreen::update(float currentValue, string status, float dt){
-
 	statusString = status;
+	updateProgress(currentValue, dt);
+}
+
+
+void LoadingScreen::updateProgress(float currentValue, float dt){
 	if(currentValue >= 0.0 && currentValue <= 1.0f){
 		progress.setProgressIsIndeterminate(false);
 		if (progress.getCurrentValue() > currentValue){ //if going backwards, jump!
@@ -78,7 +83,21 @@ void LoadingScreen::update(float currentValue, string status, float dt){
 }
 
 
+void LoadingScreen::updateDrawableArea(const ofRectangle & bounds){
+	if(bounds.width <= 0 || bounds.height <= 0){
+		drawArea = ofRectangle(bounds.x, bounds.y, 0, 0);
+		return;
+	}
+	const float padding = (bounds.width + bounds.height) * 0.5f / 40;
+	drawArea = ofRectangle(bounds.x + padding, bounds.y + 2 * padding,
+	                       std::max(0.0f, bounds.width - 2 * padding),
+	                       std::max(0.0f, bounds.height - 6 * padding));
+}
+
+
 void LoadingScreen::draw(ofRectangle bounds){
+	updateDrawableArea(bounds);
+	if(bounds.width <= 0 || bounds.height <= 0) return;
 
 	int newFontSize = calcFontSize(bounds);
 	if( newFontSize != fontSize){
@@ -90,17 +109,16 @@ void LoadingScreen::draw(ofRectangle bounds){
 
 	float avgSize = (bounds.width + bounds.height) * 0.5;
 
-	if (bounds.width < 0 || bounds.height < 0) return;
-
+	ofPushMatrix();
+	ofTranslate(bounds.x, bounds.y);
 	ofSetColor(bgColor);
-	ofDrawRectangle(bounds);
+	ofDrawRectangle(0, 0, bounds.width, bounds.height);
 	float padding = avgSize / 40;
 
 	//status info
-	float fontSize = ofClamp(bounds.height / 50, 11, 50);
 	float lineH = font2.getLineHeight();
 	float usableDrawH = (bounds.height - 5 * padding); //above the progress bar + 1 extra padding
-	float numLines = usableDrawH / lineH; //more or less how many lines can fit in this space?
+	float numLines = lineH > 0 ? usableDrawH / lineH : 0; //more or less how many lines can fit in this space?
 
 	if (numLines > 0) {
 		//as this could be lots of lines, lets remove the lines that would be offscreen so that we dont have to draw them
@@ -136,14 +154,8 @@ void LoadingScreen::draw(ofRectangle bounds){
 	float barH = avgSize / 40.;
 	float barY = bounds.height - padding * 3;
 	progress.draw( padding, barY, bounds.width - 2 * padding, barH);
-	#ifdef LOGO_SUPPORT
-	float svgW = lpLogoSvg.getWidth();
-	float logoW = 2 * padding;//ofClamp(padding, 50, 150);
-	float scale = logoW / svgW;
-	#endif
 
 	//progress bar font size bigger
-	fontSize = barH * 0.6;
 	string t = currentScreenName;
 	ofStringReplace(t, "_", " ");
 	string t2 = extraBarInfo;
@@ -167,14 +179,18 @@ void LoadingScreen::draw(ofRectangle bounds){
 
 	//LP logo
 	#ifdef LOGO_SUPPORT
-	ofPushMatrix();
-		ofTranslate(drawArea.width - padding - logoW, barY + barH + padding * 0.5 );
-		ofScale(scale, scale);
-		lpLogoSvg.draw();
-	ofPopMatrix();
+	if(lpLogoSvg.getWidth() > 0){
+		const float logoW = 2 * padding;
+		const float scale = logoW / lpLogoSvg.getWidth();
+		ofPushMatrix();
+			ofTranslate(drawArea.width - padding - logoW, barY + barH + padding * 0.5);
+			ofScale(scale, scale);
+			lpLogoSvg.draw();
+		ofPopMatrix();
+	}
 	#endif
 
-	drawArea = ofRectangle(padding, 2 * padding, bounds.width - 2 * padding, barY - 3 * padding );
+	ofPopMatrix();
 }
 
 

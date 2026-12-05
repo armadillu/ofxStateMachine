@@ -6,10 +6,7 @@ void ofApp::setup(){
 	ofBackground(22);
 	ofSetFrameRate(60);
 
-	//our content manaer
-	contentManager.setup();
-
-	dsm.setup("fonts/VeraMono-Bold.ttf", "", ofColor::black, ofColor::ivory);
+	dsm.setup("VeraMono-Bold.ttf", "", ofColor::black, ofColor::ivory);
 
 	//listen to state machine changes
 	ofAddListener(dsm.eventStateChanged, this, &ofApp::stateChanged);
@@ -56,9 +53,7 @@ void ofApp::update(){
 
 		case LOADING_CONTENT:
 
-			contentManager.update();
-			
-			dsm.updateState( contentManager.getPercentDone(), "doing things...");
+			dsm.updateState(contentManager.getPercentDone(), "Simulating a content load...");
 
 			if(dsm.isReadyToProceed() && !contentManager.isBusy()){ //slow down the state machine to handle error / retry
 
@@ -84,7 +79,7 @@ void ofApp::update(){
 			break;
 
 		case LOADING_CONTENT_FAILED:
-			dsm.updateState( dsm.getElapsedTimeInCurrentState() / jsonFailedTime, "doing things...");
+			dsm.updateState(dsm.getElapsedTimeInCurrentState() / jsonFailedTime, "Content load failed.");
 			if (dsm.getElapsedTimeInCurrentState() > jsonFailedTime){ //hold the error screen for a while and quit
 				ofLog() << "cant load json, exiting!";
 				ofExit();
@@ -93,7 +88,7 @@ void ofApp::update(){
 
 
 		case RUNNING:
-			dsm.updateState( dsm.getElapsedTimeInCurrentState() / jsonFailedTime, "doing things...");
+			dsm.updateState(1.0f, "Content loaded.");
 			break;
 	}
 }

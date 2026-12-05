@@ -3,24 +3,22 @@
 #include "ofMain.h"
 
 #include "ofxDrawableStateMachine.h"
-
-
-
+constexpr float loadJsonTime = 6.0f;
+constexpr float jsonFailedTime = 6.0f;
 
 class DummyContentManager{
 public:
-	void setup(){}
-	void fetchContent(){}
-	void update(){};
-	float getPercentDone(){return fmod(ofGetElapsedTimef(), 1);}
-	bool isBusy(){return true;}
-	bool isContentReady(){return true;}
-	bool foundError(){return false;}
+	void fetchContent(){fetchStartedAt = ofGetElapsedTimef();}
+	float getPercentDone() const{
+		return ofClamp((ofGetElapsedTimef() - fetchStartedAt) / loadJsonTime, 0.0f, 1.0f);
+	}
+	bool isBusy() const{return !isContentReady();}
+	bool isContentReady() const{return getPercentDone() >= 1.0f;}
+	bool foundError() const{return false;}
+
+private:
+	float fetchStartedAt = 0.0f;
 };
-
-
-const float loadJsonTime = 6.0;
-const float jsonFailedTime = 6.0;
 
 class ofApp : public ofBaseApp{
 

@@ -37,9 +37,11 @@ public:
 
 	//then slowly increase that number to animate the progressbar
 	void update(float currentValue, std::string status, float dt);
+	void updateProgress(float currentValue, float dt);
 
 	//returns area above progress bar, so you can custom draw if you want to.
 	ofRectangle getDrawableArea(){return drawArea;}
+	void updateDrawableArea(const ofRectangle & bounds);
 	void draw(ofRectangle r);
 
 protected:
@@ -47,7 +49,7 @@ protected:
 	ProgressBar				progress;
 
 	ofTrueTypeFont			font2;
-	string 					fontName;
+	std::string 			fontName;
 	int 					fontSize = -1; //guessed semi-automatically given window size;
 	#ifdef LOGO_SUPPORT
 	ofxSVG					lpLogoSvg;
@@ -61,7 +63,7 @@ protected:
 	ofColor statusColor;
 	ofRectangle drawArea;
 
-	int calcFontSize(ofRectangle & r);
+	int calcFontSize(const ofRectangle & r);
 };
 
 #endif /* defined(__BaseApp__LoadingScreen__) */

@@ -38,10 +38,10 @@ private:
 	//animated bar
 	float val;
 	float targetVal;
-	float filter;
+	float filter = 0.2f;
 
-	bool indeterminate;
-	float maxValue;
+	bool indeterminate = false;
+	float maxValue = 1.0f;
 
 	ofColor fgColor;
 	ofColor bgColor;

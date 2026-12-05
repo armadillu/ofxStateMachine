@@ -37,6 +37,7 @@ void ProgressBar::setup(float startingValue, float maxValue_, float animFilter){
 
 void ProgressBar::setProgressIsIndeterminate(bool i){
 
+	if(i && !indeterminateFbo.isAllocated()) return;
 	if(i && !indeterminate){ //update fbo for indeterminate colors
 		ofPushStyle();
 		indeterminateFbo.begin();

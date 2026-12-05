@@ -11,6 +11,8 @@
 
 #include "ofMain.h"
 #include <chrono>
+#include <map>
+#include <string>
 
 #define SET_NAME_FOR_STATE( STATE ) setNameForState(STATE, #STATE)
 
@@ -19,8 +21,8 @@ class ofxStateMachine{ //finite state machine
 
 public:
 
-	ofxStateMachine();
-	~ofxStateMachine();
+	ofxStateMachine() = default;
+	~ofxStateMachine() = default;
 
 /// INIT ///////////////////////////////////////////////////////////////
 
@@ -81,25 +83,28 @@ protected:
 
 	void update(ofEventArgs & args);
 
-	T state;
-	T prevState;
-	bool firstState;
+	T state{};
+	T prevState{};
+	bool firstState = true;
 
-	float stateTime; //count time spent in this state;
-	float waitTime; //used to control flow, countdown
-	int numRetries;	//in case something went wrong, count how many times we retried;
-	int maxRetries; //how many times to retry max before
+	float stateTime = 0.0f; //count time spent in this state;
+	float waitTime = 0.0f; //used to control flow, countdown
+	int numRetries = 0;
+	int maxRetries = 0;
 
-	bool error;
+	bool error = false;
 	std::string errorMsg;
 
 	std::map<T, std::string> stateNames;
 
 	void clearErrorStatus();
-	bool isSetup = false;
 	std::chrono::steady_clock::time_point lastStateChangeTime;
+
+private:
+	ofEventListener updateListener;
 };
 
+#include "ofxStateMachine.inl"
 
 #endif
 

@@ -10,12 +10,9 @@
 #define BaseApp_ofxDrawableStateMachine_h
 
 
-#include "ofMain.h"
 #include "ofxStateMachine.h"
-#include "ofxStateMachine.cpp" //NOTE THE INCLUSION OF .CPP!! Bc of the templated code
-//http://stackoverflow.com/questions/495021/why-can-templates-only-be-implemented-in-the-header-file
-
 #include "LoadingScreen.h"
+#include <cstddef>
 
 #define SET_NAME_AND_COLOR_FOR_STATE( STATE, BAR_COLOR, BAR_BG_COLOR ) \
 setNameAndBarColorForState(STATE, #STATE, BAR_COLOR, BAR_BG_COLOR)
@@ -45,13 +42,16 @@ public:
 
 	void draw(ofRectangle r = ofRectangle(0,0, ofGetWidth(), ofGetHeight())){
 		ofPushStyle();
+		screen.updateDrawableArea(r);
 		ofRectangle area = screen.getDrawableArea();
 		ofNotifyEvent(eventDraw, area, this);
 		screen.draw(r);
 		ofPopStyle();
 	}
 
-	void setStateProgress(float progress ); ///progress [0..1]
+	void setStateProgress(float progress){
+		screen.updateProgress(progress, ofGetLastFrameTime());
+	}
 
 	void setProgressBarExtraInfo(std::string newName){
 		screen.setExtraBarInfo(newName);
@@ -61,10 +61,13 @@ public:
 
 	void setState(T newState, bool clearErrors = true){
 
+		const auto transition = ++transitionCount;
 		ofxStateMachine<T>::setState(newState, clearErrors);
+		// A state-change listener may have already set up the next screen.
+		if(transition != transitionCount) return;
 
 		ofColor barFillColor = ofColor::green;
-		typename map<T, ofColor>::iterator it = stateColors.find(newState);
+		auto it = stateColors.find(newState);
 		if(it != stateColors.end()){
 			barFillColor = it->second;
 		}
@@ -86,8 +89,9 @@ public:
 private:
 
 	LoadingScreen screen;
-	map<T, ofColor> stateColors;
-	map<T, ofColor> stateBgColors;
+	std::map<T, ofColor> stateColors;
+	std::map<T, ofColor> stateBgColors;
+	std::size_t transitionCount = 0;
 
 };
 
